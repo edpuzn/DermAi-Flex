@@ -41,8 +41,6 @@ async def analyze_lesion(
                 ],
                 "ocr_text": "Sample clinical report text: Patient presents with asymmetric lesion on back...",
                 "explanation": "DEMO MODE: Analysis of visual features shows asymmetric structures and irregular pigment network. Histopathological correlation is recommended.",
-                "risk_level": "High",
-                "disclaimer": "DEMO MODE ACTIVE: This is sample data for demonstration purposes only.",
                 "heatmap": "https://pub-807e32a67e4544d69352e8250ba95f9c.r2.dev/gradcam_sample.jpg"
             }
 
@@ -97,20 +95,6 @@ async def analyze_lesion(
         logger.info(f"[{request_id}] Generating RAG-based clinical explanation.")
         explanation = rag_engine.generate_explanation(raw_predictions if image else [], ocr_text)
         
-        # 8. Dynamic Risk Calculation
-        import re
-        calculated_risk = "Medium"
-        if image and predictions:
-            calculated_risk = "High" if any(p['confidence'] > 70 for p in predictions) else "Medium"
-        else:
-            # Report-Only mode: parse the hidden tag <!-- RISK: High/Medium/Low -->
-            risk_match = re.search(r"<!--\s*RISK:\s*(High|Medium|Low)\s*-->", explanation, re.IGNORECASE)
-            if risk_match:
-                calculated_risk = risk_match.group(1).capitalize()
-                logger.info(f"[{request_id}] Extracted risk level '{calculated_risk}' from RAG explanation.")
-            else:
-                logger.warning(f"[{request_id}] Could not parse risk level from explanation, defaulting to 'Medium'.")
-        
         total_time = (time.time() - start_time) * 1000
         logger.info(f"[{request_id}] Analysis request completed in {total_time:.2f}ms")
         
@@ -118,8 +102,6 @@ async def analyze_lesion(
             "predictions": predictions,
             "ocr_text": ocr_text,
             "explanation": explanation,
-            "risk_level": calculated_risk,
-            "disclaimer": "SCIENTIFIC VALIDATION PASS: This result is AI-generated for educational/research purposes. Correlation with clinical and histopathological findings is mandatory.",
             "heatmap": heatmap
         }
 

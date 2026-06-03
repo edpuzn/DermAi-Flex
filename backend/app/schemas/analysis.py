@@ -13,6 +13,5 @@ class AnalysisResponse(BaseModel):
     predictions: List[Prediction]
     ocr_text: Optional[str] = None
     explanation: str
-    risk_level: str
     disclaimer: str
     heatmap: Optional[str] = None

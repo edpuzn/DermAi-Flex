@@ -5,7 +5,10 @@ DermAI-Flex is an AI-powered dermatological analysis platform that fusions visua
 ## 🚀 Quick Start (Docker)
 
 To run the entire platform with a single command:
-
+### Before running 
+```bash
+.\.venv\Scripts\activate
+```
 1. **Place Model**: Ensure `backend/outputs/best_phase2.pth` is present.
 2. **Run Compose**:
    ```bash

@@ -26,10 +26,7 @@
               </div>
             </div>
             <div class="text-right">
-              <span :class="getRiskClass(item.result.risk_level)" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                {{ item.result.risk_level }} RISK
-              </span>
-              <p class="text-sm font-bold text-indigo-600 mt-1">{{ item.result.predictions[0]?.label }}</p>
+              <p class="text-sm font-bold text-indigo-600 mt-1">{{ item.result.predictions[0]?.label || 'Analysis Result' }}</p>
             </div>
           </div>
         </div>
@@ -53,12 +50,6 @@ import { useAnalysisStore } from '../stores/analysis'
 
 const store = useAnalysisStore()
 const router = useRouter()
-
-const getRiskClass = (level) => {
-  if (level === 'High') return 'bg-red-100 text-red-700 border border-red-200'
-  if (level === 'Medium') return 'bg-orange-100 text-orange-700 border border-orange-200'
-  return 'bg-green-100 text-green-700 border border-green-200'
-}
 
 const viewResult = (item) => {
   store.analysisResult = item.result

@@ -35,27 +35,7 @@
         
         <!-- Left Column: Risk & Disclaimers -->
         <div class="lg:col-span-5 space-y-6">
-          
-          <!-- Risk Level Card (Exactly matching ResultPage.vue style) -->
-          <div :class="['bg-white rounded-2xl shadow-sm border p-6 flex items-center justify-between overflow-hidden relative transition-all duration-500', riskConfig.borderClass]">
-            <div :class="['absolute top-0 right-0 w-32 h-full -skew-x-12 transform translate-x-16 transition-all duration-500', riskConfig.bgSkewClass]"></div>
-            <div>
-              <h3 class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-1">{{ $t('results.riskLevel') }}</h3>
-              <div class="flex items-center">
-                <span :class="['text-3xl font-black transition-colors duration-500 uppercase', riskConfig.textClass]">{{ $t(riskConfig.labelText) }}</span>
-                <span class="ml-3 flex h-3 w-3 relative">
-                  <span :class="['animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 transition-colors duration-500', riskConfig.pingClass]"></span>
-                  <span :class="['relative inline-flex rounded-full h-3 w-3 transition-colors duration-500', riskConfig.dotClass]"></span>
-                </span>
-              </div>
-            </div>
-            <div class="text-right z-10">
-              <p class="text-xs text-gray-500 font-medium transition-colors duration-500">{{ $t(riskConfig.descriptionText) }}</p>
-              <button @click="exportReport" class="mt-2 text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors uppercase tracking-widest text-[10px]">Hekim Raporu Oluştur</button>
-            </div>
-          </div>
 
-          <!-- Doctor Disclaimer Box (Exactly matching ResultPage.vue style) -->
           <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <h3 class="font-bold text-gray-900 mb-4 flex items-center">
               <svg class="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -274,42 +254,6 @@ const processedExplanation = computed(() => {
   return processed
 })
 
-const riskConfig = computed(() => {
-  const level = store.analysisResult?.risk_level?.toLowerCase() || 'medium'
-  
-  if (level === 'high') {
-    return {
-      textClass: 'text-red-650 font-black',
-      pingClass: 'bg-red-400',
-      dotClass: 'bg-red-500',
-      bgSkewClass: 'bg-red-500/5',
-      borderClass: 'border-red-200',
-      labelText: 'results.risk.high',
-      descriptionText: 'results.risk.clinicalEvaluation'
-    }
-  } else if (level === 'low') {
-    return {
-      textClass: 'text-emerald-650 font-black',
-      pingClass: 'bg-emerald-400',
-      dotClass: 'bg-emerald-500',
-      bgSkewClass: 'bg-emerald-500/5',
-      borderClass: 'border-emerald-200',
-      labelText: 'results.risk.low',
-      descriptionText: 'results.risk.lowDesc'
-    }
-  } else {
-    return {
-      textClass: 'text-amber-650 font-black',
-      pingClass: 'bg-amber-400',
-      dotClass: 'bg-amber-500',
-      bgSkewClass: 'bg-amber-500/5',
-      borderClass: 'border-amber-200',
-      labelText: 'results.risk.medium',
-      descriptionText: 'results.risk.mediumDesc'
-    }
-  }
-})
-
 const processExplanationForReport = (html) => {
   if (!html) return ''
 
@@ -491,24 +435,11 @@ const startGenerationProcess = () => {
           </div>
         </div>
 
-        <!-- Section III: Conclusion -->
-        <div class="mb-16">
-          <h3 class="section-title">III. SONUÇ VE RİSK ANALİZİ</h3>
-          <div class="flex items-center space-x-4 border-2 border-black p-5">
-             <div class="text-[10px] font-bold uppercase">SİSTEMATİK RİSK SKORU:</div>
-             <div class="text-2xl font-black">${store.analysisResult.risk_level.toUpperCase()}</div>
-             <div class="flex-grow text-[9px] text-gray-500 italic pl-10">
-                * Bu sonuç bir uzman görüşü yerine geçmez, sadece klinik karar destek amaçlı üretilmiştir.
-             </div>
-          </div>
-        </div>
-
         <!-- Footer / Signature -->
         <div class="mt-auto border-t border-black pt-8">
            <div class="flex justify-between items-start">
               <div class="text-[8px] text-gray-400 max-w-sm">
                  Bu döküman elektronik ortamda DermAI-Flex Analiz Motoru tarafından üretilmiştir. 
-                 Yasal Sorumluluk Reddi: ${store.analysisResult.disclaimer}
               </div>
               <div class="text-center w-64 space-y-4">
                  <div class="h-10"></div>

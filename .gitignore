@@ -13,3 +13,5 @@ backend/outputs/*
 .venv/
 venv/
 backend/scratch/
+metadata/*
+model-weight/*

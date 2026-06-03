@@ -53,7 +53,7 @@
                 class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all shadow-sm flex items-center justify-center"
               >
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                Detaylı Grad-CAM Analizi
+                Grad-CAM Analizi
               </button>
               <p class="text-xs text-gray-500 leading-relaxed italic">
                 {{ $t('results.visualDisclaimer') }}
@@ -89,24 +89,6 @@
 
         <!-- Right Column: AI Reasoning & RAG -->
         <div class="lg:col-span-7 space-y-6">
-          <!-- Risk Level -->
-          <div :class="['bg-white rounded-2xl shadow-sm border p-6 flex items-center justify-between overflow-hidden relative transition-all duration-500', riskConfig.borderClass]">
-            <div :class="['absolute top-0 right-0 w-32 h-full -skew-x-12 transform translate-x-16 transition-all duration-500', riskConfig.bgSkewClass]"></div>
-            <div>
-              <h3 class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-1">{{ $t('results.riskLevel') }}</h3>
-              <div class="flex items-center">
-                <span :class="['text-3xl font-black transition-colors duration-500 uppercase', riskConfig.textClass]">{{ $t(riskConfig.labelText) }}</span>
-                <span class="ml-3 flex h-3 w-3 relative">
-                  <span :class="['animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 transition-colors duration-500', riskConfig.pingClass]"></span>
-                  <span :class="['relative inline-flex rounded-full h-3 w-3 transition-colors duration-500', riskConfig.dotClass]"></span>
-                </span>
-              </div>
-            </div>
-            <div class="text-right z-10">
-              <p class="text-xs text-gray-500 font-medium transition-colors duration-500">{{ $t(riskConfig.descriptionText) }}</p>
-              <button class="mt-2 text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors">{{ $t('results.risk.findSpecialist') }}</button>
-            </div>
-          </div>
 
           <!-- AI Medical Explanation -->
           <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 h-[480px] flex flex-col">
@@ -124,15 +106,6 @@
             </div>
           </div>
 
-          <!-- Doctor Disclaimer -->
-          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
-            <div class="flex items-start">
-              <svg class="w-5 h-5 text-gray-400 mr-3 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-              <p class="text-xs text-gray-500 leading-relaxed">
-                <span class="font-bold uppercase text-gray-700">YASAL UYARI:</span> {{ store.analysisResult.disclaimer }}
-              </p>
-            </div>
-          </div>
 
           <!-- Action Buttons -->
           <div class="flex flex-col sm:flex-row gap-4 pt-4">
@@ -165,7 +138,6 @@
         <div class="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
           <div>
             <h2 class="text-xl font-bold text-gray-900">Detaylı Grad-CAM Analizi</h2>
-            <p class="text-xs text-gray-400 mt-1 font-medium tracking-tight">Model Aktivasyon Haritası ve Teknik Metrik Raporu</p>
           </div>
           <button @click="showGradCamModal = false" class="p-2 bg-gray-50 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-full transition-all duration-200">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -207,59 +179,7 @@
             </div>
           </div>
 
-          <!-- Analysis Summary Section Simplified -->
-          <div class="pt-10 border-t border-gray-100">
-            <div class="flex items-center space-x-2 mb-8">
-              <h4 class="text-xs font-bold text-gray-500 uppercase tracking-widest">Teknik Analiz Özeti</h4>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
-              <div class="space-y-3">
-                <div class="flex justify-between items-center">
-                  <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tight">Focus Precision</span>
-                  <span class="text-xs font-bold text-indigo-600">0.892</span>
-                </div>
-                <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                  <div class="h-full bg-indigo-500 w-[89%] rounded-full"></div>
-                </div>
-                <p class="text-[9px] text-gray-500 font-medium leading-tight">Lezyon odaklanma keskinliği</p>
-              </div>
-              <div class="space-y-3">
-                <div class="flex justify-between items-center">
-                  <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tight">Attention Overlap</span>
-                  <span class="text-xs font-bold text-indigo-600">92.4%</span>
-                </div>
-                <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                  <div class="h-full bg-indigo-500 w-[92%] rounded-full"></div>
-                </div>
-                <p class="text-[9px] text-gray-500 font-medium leading-tight">Klinik özelliklerle örtüşme</p>
-              </div>
-              <div class="space-y-3">
-                <div class="flex justify-between items-center">
-                  <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tight">Diagnostic Confidence</span>
-                  <span class="text-xs font-bold text-indigo-600">EXPERT</span>
-                </div>
-                <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                  <div class="h-full bg-indigo-500 w-[95%] rounded-full"></div>
-                </div>
-                <p class="text-[9px] text-gray-500 font-medium leading-tight">Model güven skoru</p>
-              </div>
-            </div>
-
-            <div class="mt-12 p-5 bg-gray-50 rounded-2xl border border-gray-100">
-              <div class="flex items-start space-x-4">
-                <div class="bg-white p-2 rounded-lg shadow-sm border border-gray-100">
-                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                </div>
-                <div class="flex-grow">
-                  <h5 class="text-[10px] font-bold text-gray-900 uppercase tracking-wider mb-1">Hekim Karar Destek Raporu</h5>
-                  <p class="text-[11px] text-gray-500 leading-relaxed font-medium">
-                    Analiz haritası, lezyonun patolojik sınırlarında (asimetrik kenarlar ve pigment ağları) yüksek aktivasyon göstermektedir.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- Removed Analysis Summary Section -->
         </div>
         
         <div class="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
@@ -441,42 +361,6 @@ const processedExplanation = computed(() => {
   return processed
 })
 
-const riskConfig = computed(() => {
-  const level = store.analysisResult?.risk_level?.toLowerCase() || 'medium'
-  
-  if (level === 'high') {
-    return {
-      textClass: 'text-red-600',
-      pingClass: 'bg-red-400',
-      dotClass: 'bg-red-500',
-      bgSkewClass: 'bg-red-500/5',
-      borderClass: 'border-red-200',
-      labelText: 'results.risk.high',
-      descriptionText: 'results.risk.clinicalEvaluation'
-    }
-  } else if (level === 'low') {
-    return {
-      textClass: 'text-emerald-600',
-      pingClass: 'bg-emerald-400',
-      dotClass: 'bg-emerald-500',
-      bgSkewClass: 'bg-emerald-500/5',
-      borderClass: 'border-emerald-200',
-      labelText: 'results.risk.low',
-      descriptionText: 'results.risk.lowDesc'
-    }
-  } else {
-    // Default or Medium
-    return {
-      textClass: 'text-amber-600',
-      pingClass: 'bg-amber-400',
-      dotClass: 'bg-amber-500',
-      bgSkewClass: 'bg-amber-500/5',
-      borderClass: 'border-amber-200',
-      labelText: 'results.risk.medium',
-      descriptionText: 'results.risk.mediumDesc'
-    }
-  }
-})
 
 const processExplanationForReport = (html) => {
   if (!html) return ''
@@ -716,24 +600,12 @@ const startGenerationProcess = () => {
             </div>
           </div>
 
-          <!-- Section III: Conclusion -->
-          <div class="mb-16">
-            <h3 class="section-title">III. SONUÇ VE RİSK ANALİZİ</h3>
-            <div class="flex items-center space-x-4 border-2 border-black p-5">
-               <div class="text-[10px] font-bold uppercase">SİSTEMATİK RİSK SKORU:</div>
-               <div class="text-2xl font-black">${store.analysisResult.risk_level.toUpperCase()}</div>
-               <div class="flex-grow text-[9px] text-gray-500 italic pl-10">
-                  * Bu sonuç bir uzman görüşü yerine geçmez, sadece klinik karar destek amaçlı üretilmiştir.
-               </div>
-            </div>
-          </div>
 
           <!-- Footer / Signature -->
           <div class="mt-auto border-t border-black pt-8">
              <div class="flex justify-between items-start">
                 <div class="text-[8px] text-gray-400 max-w-sm">
                    Bu döküman elektronik ortamda DermAI-Flex Analiz Motoru tarafından üretilmiştir. 
-                   Yasal Sorumluluk Reddi: ${store.analysisResult.disclaimer}
                 </div>
                 <div class="text-center w-64 space-y-4">
                    <div class="h-10"></div>

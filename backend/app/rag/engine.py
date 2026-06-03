@@ -102,7 +102,6 @@ class RAGEngine:
         1. Metin içindeki tüm anormal/sınır dışı tıbbi değerleri (örneğin WBC, CRP, Vitamin D vb.) tespit et ve 'Analiz Özeti' bölümünde açıkla.
         2. Bu değerlerin klinik korelasyonunu ve olası klinik anlamlarını (örneğin yüksek CRP ve WBC'nin aktif enfeksiyona işaret etmesi vb.) 'Klinik Korelasyon' bölümünde yorumla.
         3. Hekime kılavuzluk edecek 'Önerilen Sonraki Adımlar' (örneğin uzman dermatolog konsültasyonu, ileri tetkik, rutin takip vb.) sun.
-        4. Analiz ettiğin verilere dayanarak hastanın genel risk seviyesini 'High', 'Medium' veya 'Low' olarak belirle ve bunu HTML'in en sonuna gizli bir yorum satırı olarak ekle: <!-- RISK: RiskSeviyesi --> (Örn: <!-- RISK: High -->)
         
         İSTENEN HTML YAPISI ÖRNEĞİ:
         <h3>Analiz Özeti</h3>
@@ -113,7 +112,6 @@ class RAGEngine:
         <p>...</p>
         <hr>
         <p><strong>Uyarı:</strong> Bu bir tıbbi teşhis değildir. Sadece klinik karar destek amaçlıdır.</p>
-        <!-- RISK: High -->
         """
         
         try:
