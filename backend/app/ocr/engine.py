@@ -36,22 +36,161 @@ class OCREngine:
         """
         Kişisel verileri (İsim, T.C., Tarih vb.) metinden temizler.
         """
+        if not text:
+            return ""
+            
         import re
-        # Filtreleme desenleri
-        patterns = [
-            r"Adı\s*[:\/]\s*[A-ZÇĞİÖŞÜa-zçğıöşü\s]+", # İsim
-            r"Soyadı\s*[:\/]\s*[A-ZÇĞİÖŞÜa-zçğıöşü\s]+", # Soyisim
-            r"TC\s*Kimlik\s*No\s*[:\/]\s*\d+", # TC No
-            r"Doğum\s*Tarihi\s*[:\/]\s*[\d\.]+", # Doğum Tarihi
-            r"Cinsiyet\s*[:\/]\s*[A-ZÇĞİÖŞÜa-zçğıöşü]+", # Cinsiyet
-            r"\b\d{11}\b", # Herhangi bir 11 haneli sayı (TC olabilir)
+        MASK = "[GİZLİ VERİ]"
+        
+        # 1. Direct regex replacements for standalone identifiers (independent of labels)
+        email_pattern = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
+        text = re.sub(email_pattern, MASK, text)
+        
+        tc_pattern = r"\b\d{11}\b|\b\d{3}\s\d{3}\s\d{3}\s\d{2}\b"
+        text = re.sub(tc_pattern, MASK, text)
+        
+        phone_pattern = r"\b(?:\+?90[\s-]?)?0?\d{3}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b"
+        text = re.sub(phone_pattern, MASK, text)
+
+        # Keywords that indicate we should stop consuming values for a label
+        KEYWORDS = {
+            "tc", "t.c.", "t.c", "kimlik", "no", "doğum", "dogum", "do·um", "do?um", "yeri", "yılı", "yili", 
+            "tarihi", "tar", "tarih", "cinsiyet", "yaş", "yas", "kabul", "protokol", "barkod", 
+            "doktor", "dr", "hekim", "poliklinik", "örnek", "ornek", "laboratuvar", "rap", 
+            "tel", "gsm", "telefon", "e-posta", "email", "e-mail", "posta", "baba", "anne", 
+            "adres", "kurum", "tahlil", "test", "bulgu", "sonuç", "sonuc", "hasta", "patient",
+            "ad", "soyad", "adı", "adi", "ad·", "ad?", "soyadı", "soyadi", "soyad·", "soyad?", "name", 
+            "surname", "age", "gender", "birth", "place", "date"
+        }
+
+        # Define label rules: (regex_pattern, max_words, is_name)
+        # Note: We specify explicit \b word boundaries in the patterns themselves.
+        label_rules = [
+            (r"\bhasta\s+ad[ıi·1l\?\s]+(?:\s+soyad[ıi·1l\?\s]?)?", 4, True),
+            (r"\bad[ıi·1l\?\s]+\s+soyad[ıi·1l\?\s]?", 4, True),
+            (r"\bad\s+soyad\b", 4, True),
+            (r"\bhasta\s+ad[ıi·1l\?\s]+", 3, True),
+            (r"\bpatient\s+name\b", 4, True),
+            (r"\bname\b", 3, True),
+            (r"\bsurname\b", 3, True),
+            (r"\bsoyad[ıi·1l\?\s]+", 3, True),
+            
+            (r"\bdo[gğ·o\?\s]+um\s+yeri\s*/\s*tarihi\b", 4, False),
+            (r"\bdo[gğ·o\?\s]+um\s+tarihi\b", 3, False),
+            (r"\bbirth\s+date\b", 3, False),
+            (r"\bdo[gğ·o\?\s]+um\s+yeri\b", 3, False),
+            (r"\bbirth\s+place\b", 3, False),
+            (r"\bd\.tarihi\b", 2, False),
+            (r"\bd\.tar\b", 2, False),
+            
+            (r"\bcinsiyet\b", 2, False),
+            (r"\bgender\b", 2, False),
+            
+            (r"\btelefon\b", 3, False),
+            (r"\btel\b", 3, False),
+            (r"\bgsm\b", 3, False),
+            (r"\bphone\b", 3, False),
+            
+            (r"\be-posta\b", 2, False),
+            (r"\beposta\b", 2, False),
+            (r"\bemail\b", 2, False),
+            (r"\be-mail\b", 2, False),
+
+            (r"\btc\s*kimlik(?:\s*no)?\b", 2, False),
+            (r"\bt\.c\.\s*kimlik(?:\s*no)?\b", 2, False),
+            (r"\btc\s*no\b", 2, False),
+            (r"\bt\.c\.\s*no\b", 2, False),
+            (r"\bidentity\s*no\b", 2, False),
+            (r"\bid\s*no\b", 2, False),
+            (r"\bid\b", 2, False),
+            (r"\bkabul\s*no\b", 2, False),
+            (r"\bprotokol\s*no\b", 2, False),
+            (r"\bhasta\s*no\b", 2, False),
+            (r"\bbarkod\s*no\b", 2, False),
         ]
+
+        combined_labels_pat = "|".join(f"(?:{rule[0]})" for rule in label_rules)
         
-        cleaned = text
-        for pattern in patterns:
-            cleaned = re.sub(pattern, "[GİZLİ VERİ]", cleaned, flags=re.IGNORECASE)
+        matches = list(re.finditer(combined_labels_pat, text, flags=re.IGNORECASE))
+        if not matches:
+            return text
+
+        matches.sort(key=lambda m: m.start())
+
+        result_parts = []
+        last_idx = 0
+
+        for idx, match in enumerate(matches):
+            result_parts.append(text[last_idx:match.start()])
+            label_text = match.group(0)
+            
+            is_name = False
+            max_words = 3
+            for rule_pat, r_max, r_name in label_rules:
+                if re.match(f"^{rule_pat}$", label_text, re.IGNORECASE):
+                    max_words = r_max
+                    is_name = r_name
+                    break
+            
+            val_start = match.end()
+            val_end = matches[idx+1].start() if idx + 1 < len(matches) else len(text)
+            val_interval_text = text[val_start:val_end]
+            
+            sep_match = re.match(r"^(\s*[:\-\/‐‑‒–—\s]+\s*)", val_interval_text)
+            if sep_match:
+                separator = sep_match.group(1)
+                remaining_val_text = val_interval_text[len(separator):]
+            else:
+                separator = ""
+                remaining_val_text = val_interval_text
+                
+            words = remaining_val_text.split()
+            keep_count = 0
+            
+            for w in words:
+                w_clean = w.strip("?:,;.-()/\\")
+                w_clean_lower = w_clean.lower()
+                
+                if w_clean_lower in KEYWORDS:
+                    break
+                if is_name and any(c.isdigit() for c in w):
+                    break
+                if keep_count >= max_words:
+                    break
+                keep_count += 1
+                
+            if keep_count == 0:
+                if words:
+                    first_word = words[0]
+                    word_start = remaining_val_text.find(first_word)
+                    rest = remaining_val_text[word_start + len(first_word):]
+                    result_parts.append(f"{label_text}{separator}{MASK}{rest}")
+                else:
+                    result_parts.append(f"{label_text}{separator}{MASK}")
+            else:
+                pattern = r"\s+".join([re.escape(w) for w in words[:keep_count]])
+                w_match = re.search(pattern, remaining_val_text)
+                if w_match:
+                    end_of_kept = w_match.end()
+                    rest_of_text = remaining_val_text[end_of_kept:]
+                else:
+                    rest_of_text = ""
+                    
+                result_parts.append(f"{label_text}{separator}{MASK}{rest_of_text}")
+                
+            last_idx = val_end
+
+        if last_idx < len(text):
+            result_parts.append(text[last_idx:])
+            
+        final_text = "".join(result_parts)
         
-        return cleaned
+        final_text = re.sub(email_pattern, MASK, final_text)
+        final_text = re.sub(tc_pattern, MASK, final_text)
+        final_text = re.sub(phone_pattern, MASK, final_text)
+        
+        return final_text
+
 
     def extract_text(self, file_bytes):
         full_text = ""
@@ -71,7 +210,7 @@ class OCREngine:
                 if native_text.strip():
                     logger.info("✅ Native PDF text extraction successful!")
                     doc.close()
-                    return native_text
+                    return self._clean_pii(native_text)
                 
                 # 2. Fallback to OCR if no native text exists (scanned PDF)
                 logger.info("⚠️ No native text found. Falling back to OCR...")
@@ -109,7 +248,8 @@ class OCREngine:
                         if res:
                             for line in res:
                                 full_text += line[1][0] + " "
-            return full_text
+            cleaned_text = self.clean_text(full_text)
+            return self._clean_pii(cleaned_text)
         except Exception as e:
             logger.error(f"OCR processing failed: {e}")
             raise RuntimeError(f"OCR Pipeline Error: {str(e)}")
