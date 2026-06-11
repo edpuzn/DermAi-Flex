@@ -16,17 +16,25 @@ mongo_db = None
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 SQLITE_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "derm_ai.db")
 
-try:
-    from pymongo import MongoClient
-    # Connect with a timeout to verify if MongoDB is reachable
-    mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2000)
-    mongo_client.admin.command('ping')
-    mongo_db = mongo_client['derm_ai']
-    USE_MONGO = True
-    logger.info(f"✅ Connected to MongoDB at {MONGO_URI}")
-except Exception as e:
-    logger.warning(f"⚠️ MongoDB connection failed ({e}). Falling back to SQLite database at {SQLITE_DB_PATH}")
-    USE_MONGO = False
+import time
+for attempt in range(5):
+    try:
+        from pymongo import MongoClient
+        # Connect with a timeout to verify if MongoDB is reachable
+        mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2000)
+        mongo_client.admin.command('ping')
+        mongo_db = mongo_client['derm_ai']
+        USE_MONGO = True
+        logger.info(f"✅ Connected to MongoDB at {MONGO_URI} (Attempt {attempt+1})")
+        break
+    except Exception as e:
+        if attempt < 4:
+            logger.warning(f"⚠️ MongoDB connection attempt {attempt+1} failed ({e}). Retrying in 2 seconds...")
+            time.sleep(2)
+        else:
+            logger.warning(f"⚠️ MongoDB connection failed after 5 attempts ({e}). Falling back to SQLite database at {SQLITE_DB_PATH}")
+            USE_MONGO = False
+
 
 def hash_password(password: str) -> str:
     # PBKDF2 with SHA-256 for secure hashing

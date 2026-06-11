@@ -27,8 +27,8 @@ The system is architected for high availability during a live presentation.
 - [ ] Docker Desktop/Engine is running.
 - [ ] Port 8000, 5173, and 27017 are free.
 - [ ] `backend/outputs/skin_eva02...` and `skin_swin...` weight files are present.
-- [ ] Run `docker run -d --name mongodb -p 27017:27017 mongo:latest` (to start MongoDB).
-- [ ] Run `docker compose up --build` (to start application services).
+- [ ] Run `docker compose up --build` (to start all platform services: MongoDB, Backend, and Frontend).
+
 - [ ] Open `http://localhost:5173/login`.
 - [ ] Log in using the admin account:
   - **Username**: `admin`

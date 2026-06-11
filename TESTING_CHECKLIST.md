@@ -29,8 +29,9 @@ This document provides instructions for running and verifying the DermAI system 
 
 ### 🟢 Phase 1: Health & Database Checks
 - [ ] Backend starts without errors (`✅ Ensemble AI Inference Engine is READY` should appear in logs).
-- [ ] MongoDB container is running or SQLite database `derm_ai.db` falls back automatically.
+- [ ] MongoDB container is running (via Docker Compose) or SQLite database `derm_ai.db` falls back automatically.
 - [ ] Log in via frontend using the default admin account:
+
   - **Username**: `admin`
   - **Password**: `admin123`
 - [ ] Or register a new account and verify it creates a database entry.
@@ -53,7 +54,8 @@ This document provides instructions for running and verifying the DermAI system 
 | `Ensemble Models failed to load` | Weight files missing in `outputs/` | Ensure both Swin and EVA-02 `.pth` files are in `backend/outputs/`. |
 | `CORS Error` | Backend not allowing origins | Check `CORSMiddleware` in `app/main.py`. |
 | `OCR Hangs / High CPU` | OpenMP multi-threading deadlock | Set `OMP_NUM_THREADS=1` and `cpu_threads=1` in `engine.py` (already resolved). |
-| `Connection Refused` | Backend or database not running | Restart Uvicorn on port 8000 and run MongoDB container. |
+| `Connection Refused` | Backend or database not running | Restart local services / ensure Docker Compose is fully running. |
+
 
 ## 📐 Model Specifications
 - **Architecture**: Swin Transformer + EVA-02 Ensemble

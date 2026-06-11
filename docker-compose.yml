@@ -1,6 +1,14 @@
 version: '3.8'
 
 services:
+  mongodb:
+    image: mongo:latest
+    container_name: dermai_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
   backend:
     build: ./backend
     container_name: dermai_backend
@@ -10,9 +18,12 @@ services:
       - PYTHONUNBUFFERED=1
       - DEMO_MODE=false
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - MONGO_URI=mongodb://mongodb:27017
     volumes:
       - ./backend/outputs:/app/outputs
       - ./backend/app/vector_db:/app/app/vector_db
+    depends_on:
+      - mongodb
 
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
@@ -35,3 +46,7 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+
+volumes:
+  mongodb_data:
+

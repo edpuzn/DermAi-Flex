@@ -10,7 +10,7 @@ To run the entire platform with a single command:
 1. **Place Models**: Ensure the following checkpoints are present in `backend/outputs/`:
    - `skin_eva02_base_patch14_448.mim_in22k_ft_in22k_in1k_final_tta.pth`
    - `skin_swin_base_patch4_window12_384.ms_in22k_ft_in1k_final.pth`
-2. **Start MongoDB and Docker**: Make sure Docker is running on your host machine.
+2. **Docker Ready**: Make sure Docker Desktop or Docker Engine is running on your host machine.
 3. **Run Compose**:
    ```bash
    docker compose up --build
@@ -21,6 +21,7 @@ To run the entire platform with a single command:
 5. **Login Credentials**:
    - **Username**: `admin`
    - **Password**: `admin123`
+
 
 For detailed Docker instructions, see [DOCKER_GUIDE.md](DOCKER_GUIDE.md).
 

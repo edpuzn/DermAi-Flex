@@ -27,12 +27,10 @@ Before building, ensure the EVA-02 and Swin checkpoints are in the correct locat
 ### 2. Build and Run
 Execute the following command in the project root:
 ```bash
-# Start MongoDB container locally
-docker run -d --name mongodb -p 27017:27017 mongo:latest
-
-# Start application services
+# Start all platform services (including MongoDB, Backend, and Frontend)
 docker compose up --build
 ```
+
 
 ### 3. Access the Platform
 - **Frontend**: [http://localhost:5173](http://localhost:5173)
