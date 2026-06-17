@@ -2,6 +2,49 @@
 
 DermAI is an AI-powered dermatological analysis platform that fuses visual lesion imagery with clinical reports (PDF) using state-of-the-art Deep Learning (Swin Transformer + EVA-02 Ensemble), OCR (PaddleOCR + PyMuPDF native extraction), and Multi-RAG (ChromaDB + Gemini).
 
+---
+
+## 📸 Application Showcase / Uygulama Görselleri
+
+Here is a visual overview of the DermAI clinical portal in action:
+
+<table align="center" width="100%">
+  <tr>
+    <td align="center" width="50%">
+      <b>1. Portal Entry / Ana Giriş Ekranı</b><br/>
+      <img src="Screenshot 2026-06-18 at 01.44.50.png" width="100%" alt="Portal Entry"/>
+      <p><i>Sleek landing interface for professional dermatologist logins.</i></p>
+    </td>
+    <td align="center" width="50%">
+      <b>2. Multimodal Upload Panel / Analiz Paneli</b><br/>
+      <img src="Screenshot 2026-06-18 at 01.45.04.png" width="100%" alt="Upload Panel"/>
+      <p><i>Supports drag-and-drop clinical imagery and medical PDF reports.</i></p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <b>3. Integrated Diagnostic Analysis / Entegre Analiz Raporu</b><br/>
+      <img src="Screenshot 2026-06-18 at 01.46.56.png" width="90%" alt="Diagnostic Report"/>
+      <p><i>Fuses visual prediction confidence scores with AI generated RAG explanations.</i></p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <b>4. Grad-CAM Lesion Heatmap / Detaylı Aktivasyon Haritası</b><br/>
+      <img src="Screenshot 2026-06-18 at 01.47.07.png" width="100%" alt="Grad-CAM Map"/>
+      <p><i>Highlights features in the lesion image that contributed most to the model's prediction.</i></p>
+    </td>
+    <td align="center" width="50%">
+      <b>5. Probabilistic Predictions / Teşhis Olasılık Dağılımları</b><br/>
+      <img src="Screenshot 2026-06-18 at 01.47.21.png" width="100%" alt="Predictions Chart"/>
+      <p><i>Breaks down the top clinical condition candidates with strict percentage scores.</i></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+
 ## 🚀 Quick Start (Docker)
 
 To run the entire platform with a single command:
